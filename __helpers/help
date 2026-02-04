@@ -1,0 +1,1 @@
+helm show crds traefik/traefik | kubectl apply -f -

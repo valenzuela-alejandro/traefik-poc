@@ -1,0 +1,33 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: middleware-multihostname-ingress
+  namespace: traefik
+  annotations:
+    external-dns.alpha.kubernetes.io/target: "10.243.195.150"
+    external-dns.alpha.kubernetes.io/hostname: "traefik-poc.kpsazc.dgtl.kroger.com"
+    kubernetes.io/ingress.class: traefik
+spec:
+  entryPoints:
+    - web
+    - websecure
+  routes:
+    - match: Host(`traefik-poc.kpsazc.dgtl.kroger.com`)  && PathPrefix(`/`)
+      kind: Rule
+      middlewares:
+        - name: request-body
+        - name: secure-headers
+        - name: ip-allowlist
+      services:
+        - name: whoami-stable
+          port: 80
+  tls:
+    domains:
+      - main: "kpsazc.dgtl.kroger.com"
+        sans:
+          - "traefik-poc.kpsazc.dgtl.kroger.com"
+          - "traefik-poc2.kpsazc.dgtl.kroger.com"
+    options:
+      name: tls-options
+      namespace: traefik
+    secretName: traefik-poc-cert

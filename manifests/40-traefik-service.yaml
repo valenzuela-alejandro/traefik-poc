@@ -1,0 +1,14 @@
+apiVersion: traefik.io/v1alpha1
+kind: TraefikService
+metadata:
+  name: whoami-weighted
+  namespace: traefik
+spec:
+  weighted:
+    services:
+      - name: whoami-stable
+        port: 80
+        weight: 60  # 60% of traffic
+      - name: whoami-canary
+        port: 80
+        weight: 40  # 40% of traffic
