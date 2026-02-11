@@ -1,0 +1,45 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: traefik-poc
+  namespace: traefik
+  annotations:
+    cert-manager.io/issuer: krogerissuer
+    cert-manager.io/issuer-group: certs.kroger.com
+    cert-manager.io/issuer-kind: KrogerIssuer
+spec:
+  gatewayClassName: traefik
+  infrastructure:
+    annotations:
+      service.beta.kubernetes.io/azure-load-balancer-internal: "true"
+      service.beta.kubernetes.io/azure-load-balancer-health-probe-request-path: "/healthz"
+  listeners:
+  - name: https-poc
+    # Must match Traefik entryPoint listen port (see values.yaml -> ports.websecure.port).
+    port: 8443
+    protocol: HTTPS
+    hostname: "poc.app.tga.kpsazc.dgtl.kroger.com"
+    # Allow HTTPRoutes from ANY namespace to attach to this listener
+    allowedRoutes:
+      namespaces:
+        from: All
+    tls:
+      mode: Terminate
+      certificateRefs:
+      - kind: Secret
+        namespace: traefik
+        name: traefik-poc-tls
+  - name: https-flux
+    port: 8443
+    protocol: HTTPS
+    hostname: "flux.app.tga.kpsazc.dgtl.kroger.com"
+    # Allow HTTPRoutes from ANY namespace to attach to this listener
+    allowedRoutes:
+      namespaces:
+        from: All
+    tls:
+      mode: Terminate
+      certificateRefs:
+      - kind: Secret
+        namespace: traefik
+        name: traefik-flux-poc-tls

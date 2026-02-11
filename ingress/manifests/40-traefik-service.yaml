@@ -2,7 +2,7 @@ apiVersion: traefik.io/v1alpha1
 kind: TraefikService
 metadata:
   name: whoami-weighted
-  namespace: traefik
+  namespace: traefik-ingress-poc
 spec:
   weighted:
     services:
