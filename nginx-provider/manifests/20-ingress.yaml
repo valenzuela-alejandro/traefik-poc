@@ -1,0 +1,35 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    cert-manager.io/issuer: krogerissuer
+    cert-manager.io/issuer-group: certs.kroger.com
+    cert-manager.io/issuer-kind: KrogerIssuer
+    nginx.ingress.kubernetes.io/configuration-snippet: set $app_id APM0003951;
+    nginx.ingress.kubernetes.io/proxy-buffer-size: 128k
+    nginx.ingress.kubernetes.io/proxy-next-upstream: error
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/enable-cors: "true"
+    nginx.ingress.kubernetes.io/cors-allow-origin: "https://traefik-nginx-poc.kpsazc.dgtl.kroger.com"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/session-cookie-name: "route"
+  name: whoami-ingress
+  namespace: traefik
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: traefik-nginx-poc.kpsazc.dgtl.kroger.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: whoami
+                port:
+                  number: 80
+  tls:
+    - hosts:
+        - traefik-nginx-poc.kpsazc.dgtl.kroger.com
+      secretName: whoami-ingress-cert
